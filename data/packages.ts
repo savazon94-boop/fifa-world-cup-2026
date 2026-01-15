@@ -46,7 +46,7 @@ export const packages: Package[] = [
     id: 'pkg-002',
     name: 'USA Group Stage Package',
     description: 'Watch the USA team in action with 4-star hotel and round-trip flights',
-    matchIds: ['match-002'],
+    matchIds: ['match-004'],
     hotel: {
       name: 'The Beverly Hilton',
       stars: 4,
@@ -67,7 +67,7 @@ export const packages: Package[] = [
     id: 'pkg-003',
     name: 'Quarter-Final Premium',
     description: 'Premium experience for the quarter-finals with luxury hotel and business class flights',
-    matchIds: ['match-048'],
+    matchIds: ['match-079'],
     hotel: {
       name: 'The Plaza New York',
       stars: 5,
@@ -88,7 +88,7 @@ export const packages: Package[] = [
     id: 'pkg-004',
     name: 'Semi-Final Experience',
     description: 'Witness the semi-finals in style with premium tickets and accommodations',
-    matchIds: ['match-052'],
+    matchIds: ['match-083'],
     hotel: {
       name: 'The Ritz-Carlton Dallas',
       stars: 5,
@@ -109,7 +109,7 @@ export const packages: Package[] = [
     id: 'pkg-005',
     name: 'World Cup Final Ultimate',
     description: 'The ultimate experience for the World Cup Final with VIP tickets',
-    matchIds: ['match-055'],
+    matchIds: ['match-086'],
     hotel: {
       name: 'The St. Regis New York',
       stars: 5,
