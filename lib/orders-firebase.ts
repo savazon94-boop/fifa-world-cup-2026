@@ -46,11 +46,30 @@ export const saveOrder = async (order: Order): Promise<void> => {
       ? Timestamp.fromDate(new Date(order.orderDate))
       : Timestamp.now();
     
-    await setDoc(orderRef, {
-      ...order,
+    // Remove undefined values (Firebase doesn't allow undefined fields)
+    const firebaseOrder: any = {
+      id: order.id,
+      email: order.email,
+      fullName: order.fullName,
+      phone: order.phone,
+      dateOfBirth: order.dateOfBirth,
       orderDate: orderDateTimestamp, // Convert to Timestamp
+      packageTicket: order.packageTicket,
+      amount: order.amount,
+      paymentMethod: order.paymentMethod,
+      status: order.status,
       createdAt: Timestamp.now(),
-    }, { merge: false }); // Don't merge - overwrite if exists
+    };
+    
+    // Only add optional fields if they exist (not undefined)
+    if (order.matchId) firebaseOrder.matchId = order.matchId;
+    if (order.packageId) firebaseOrder.packageId = order.packageId;
+    if (order.idImageData) firebaseOrder.idImageData = order.idImageData;
+    if (order.idImageName) firebaseOrder.idImageName = order.idImageName;
+    if (order.transactionHash) firebaseOrder.transactionHash = order.transactionHash;
+    if (order.matchDetails) firebaseOrder.matchDetails = order.matchDetails;
+    
+    await setDoc(orderRef, firebaseOrder, { merge: false }); // Don't merge - overwrite if exists
   } catch (error) {
     console.error('Error saving order to Firebase:', error);
     // Fallback to localStorage
