@@ -40,8 +40,15 @@ export const saveOrder = async (order: Order): Promise<void> => {
     if (!db) throw new Error('Firebase not initialized');
     // Use order.id as the document ID for consistency across devices
     const orderRef = doc(db, ORDERS_COLLECTION, order.id);
+    
+    // Convert orderDate to Timestamp for proper Firestore querying
+    const orderDateTimestamp = order.orderDate 
+      ? Timestamp.fromDate(new Date(order.orderDate))
+      : Timestamp.now();
+    
     await setDoc(orderRef, {
       ...order,
+      orderDate: orderDateTimestamp, // Convert to Timestamp
       createdAt: Timestamp.now(),
     }, { merge: false }); // Don't merge - overwrite if exists
   } catch (error) {
@@ -61,7 +68,8 @@ export const getOrders = async (): Promise<Order[]> => {
   try {
     if (!db) throw new Error('Firebase not initialized');
     const ordersRef = collection(db, ORDERS_COLLECTION);
-    const q = query(ordersRef, orderBy('orderDate', 'desc'));
+    // Order by createdAt (which is always a Timestamp) instead of orderDate
+    const q = query(ordersRef, orderBy('createdAt', 'desc'));
     const querySnapshot = await getDocs(q);
     
     const orders: Order[] = [];
@@ -69,9 +77,27 @@ export const getOrders = async (): Promise<Order[]> => {
       const data = docSnapshot.data();
       // Use the stored order.id if it exists, otherwise use Firebase document ID
       const orderId = data.id || docSnapshot.id;
+      
+      // Convert Timestamp back to ISO string for orderDate
+      let orderDateStr: string;
+      if (data.orderDate && typeof data.orderDate.toDate === 'function') {
+        // Firestore Timestamp object
+        orderDateStr = data.orderDate.toDate().toISOString();
+      } else if (data.orderDate && typeof data.orderDate.toMillis === 'function') {
+        // Timestamp with toMillis method
+        orderDateStr = new Date(data.orderDate.toMillis()).toISOString();
+      } else if (typeof data.orderDate === 'string') {
+        // Already a string
+        orderDateStr = data.orderDate;
+      } else {
+        // Fallback to current date
+        orderDateStr = new Date().toISOString();
+      }
+      
       orders.push({
         ...data,
         id: orderId,
+        orderDate: orderDateStr, // Convert back to ISO string
       } as Order);
     });
     
