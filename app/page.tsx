@@ -14,11 +14,11 @@ import { trackVisitor } from '@/lib/orders';
 export default function Home() {
   useEffect(() => {
     // Track visitor on page load
-    trackVisitor();
+    trackVisitor().catch(console.error);
     
     // Update visitor activity every 5 minutes while on page
     const activityInterval = setInterval(() => {
-      trackVisitor();
+      trackVisitor().catch(console.error);
     }, 5 * 60 * 1000); // 5 minutes
 
     return () => clearInterval(activityInterval);

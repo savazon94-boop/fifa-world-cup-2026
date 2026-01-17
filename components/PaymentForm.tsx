@@ -187,7 +187,7 @@ export default function PaymentForm({ match, packagePrice, packageData, onClose 
         },
       };
 
-      saveOrder(order);
+      await saveOrder(order);
     } catch (error) {
       console.error('Failed to save order:', error);
     }

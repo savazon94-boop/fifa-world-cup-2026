@@ -38,14 +38,16 @@ export default function AdminPanel() {
   const [activeVisitors, setActiveVisitors] = useState(0);
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'accepted' | 'declined'>('all');
 
-  const loadOrders = () => {
-    const allOrders = getOrders();
+  const loadOrders = async () => {
+    const allOrders = await getOrders();
     setOrders(allOrders);
   };
 
-  const loadVisitors = () => {
-    setTotalVisitors(getTotalVisitors());
-    setActiveVisitors(getActiveVisitors());
+  const loadVisitors = async () => {
+    const total = await getTotalVisitors();
+    const active = await getActiveVisitors();
+    setTotalVisitors(total);
+    setActiveVisitors(active);
   };
 
   useEffect(() => {
@@ -72,26 +74,26 @@ export default function AdminPanel() {
     router.push('/admin/login');
   };
 
-  const handleAccept = (orderId: string) => {
-    updateOrderStatus(orderId, 'accepted');
-    loadOrders();
+  const handleAccept = async (orderId: string) => {
+    await updateOrderStatus(orderId, 'accepted');
+    await loadOrders();
     if (selectedOrder?.id === orderId) {
       setSelectedOrder({ ...selectedOrder, status: 'accepted' });
     }
   };
 
-  const handleDecline = (orderId: string) => {
-    updateOrderStatus(orderId, 'declined');
-    loadOrders();
+  const handleDecline = async (orderId: string) => {
+    await updateOrderStatus(orderId, 'declined');
+    await loadOrders();
     if (selectedOrder?.id === orderId) {
       setSelectedOrder({ ...selectedOrder, status: 'declined' });
     }
   };
 
-  const handleDelete = (orderId: string) => {
+  const handleDelete = async (orderId: string) => {
     if (confirm('Are you sure you want to delete this order?')) {
-      deleteOrder(orderId);
-      loadOrders();
+      await deleteOrder(orderId);
+      await loadOrders();
       if (selectedOrder?.id === orderId) {
         setSelectedOrder(null);
       }
