@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Hero from '@/components/Hero';
 import WorldCupInfo from '@/components/WorldCupInfo';
 import MatchSchedule from '@/components/MatchSchedule';
@@ -9,8 +9,21 @@ import Countries from '@/components/Countries';
 import ContactForm from '@/components/ContactForm';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
+import { trackVisitor } from '@/lib/orders';
 
 export default function Home() {
+  useEffect(() => {
+    // Track visitor on page load
+    trackVisitor();
+    
+    // Update visitor activity every 5 minutes while on page
+    const activityInterval = setInterval(() => {
+      trackVisitor();
+    }, 5 * 60 * 1000); // 5 minutes
+
+    return () => clearInterval(activityInterval);
+  }, []);
+
   return (
     <main className="min-h-screen">
       <Navigation />

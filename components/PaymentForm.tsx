@@ -7,6 +7,7 @@ import { Match } from '@/data/matches';
 import { format } from 'date-fns';
 import EmailConfirmation from './EmailConfirmation';
 import { sendOrderConfirmationEmail } from '@/lib/emailjs';
+import { saveOrder, Order } from '@/lib/orders';
 
 interface PaymentFormProps {
   match: Match;
@@ -136,6 +137,61 @@ export default function PaymentForm({ match, packagePrice, packageData, onClose 
     setStep('payment');
   };
 
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  const saveOrderToStorage = async (orderId: string, status: 'pending' | 'accepted') => {
+    try {
+      let idImageData: string | undefined;
+      let idImageName: string | undefined;
+
+      if (formData.idImage) {
+        idImageData = await fileToBase64(formData.idImage);
+        idImageName = formData.idImage.name;
+      }
+
+      const packageTicket = packageData 
+        ? packageData.name 
+        : `${match.team1} vs ${match.team2} - ${match.stage}`;
+
+      const order: Order = {
+        id: orderId,
+        email: formData.email,
+        fullName: formData.fullName,
+        phone: formData.phone,
+        dateOfBirth: formData.dateOfBirth,
+        orderDate: new Date().toISOString(),
+        packageTicket: packageTicket,
+        matchId: match.id,
+        packageId: packageData?.id,
+        amount: totalAmount,
+        paymentMethod: selectedMethod?.name || paymentMethod || 'Unknown',
+        status: status,
+        idImageData: idImageData,
+        idImageName: idImageName,
+        matchDetails: {
+          team1: match.team1,
+          team2: match.team2,
+          stage: match.stage,
+          venue: match.venue,
+          city: match.city,
+          date: match.date,
+          time: match.time,
+        },
+      };
+
+      saveOrder(order);
+    } catch (error) {
+      console.error('Failed to save order:', error);
+    }
+  };
+
   const sendEmailConfirmation = async (orderId: string) => {
     if (!formData.email || !formData.fullName) return;
     
@@ -156,9 +212,10 @@ export default function PaymentForm({ match, packagePrice, packageData, onClose 
     }
   };
 
-  const showSuccessWithEmail = () => {
+  const showSuccessWithEmail = async () => {
     const newOrderId = generateOrderId();
     setOrderId(newOrderId);
+    await saveOrderToStorage(newOrderId, 'pending');
     setTimeout(() => {
       setStep('success');
       sendEmailConfirmation(newOrderId);
@@ -166,9 +223,10 @@ export default function PaymentForm({ match, packagePrice, packageData, onClose 
     }, 2000);
   };
 
-  const showPendingWithEmail = () => {
+  const showPendingWithEmail = async () => {
     const newOrderId = generateOrderId();
     setOrderId(newOrderId);
+    await saveOrderToStorage(newOrderId, 'pending');
     setTimeout(() => {
       setStep('pending');
       sendEmailConfirmation(newOrderId);
@@ -192,6 +250,7 @@ export default function PaymentForm({ match, packagePrice, packageData, onClose 
       setStep('processing');
       const newOrderId = generateOrderId();
       setOrderId(newOrderId);
+      saveOrderToStorage(newOrderId, 'pending');
       setTimeout(() => {
         setStep('success');
         sendEmailConfirmation(newOrderId);
@@ -215,9 +274,9 @@ export default function PaymentForm({ match, packagePrice, packageData, onClose 
     }, 2000);
   };
 
-  const handleOTPResubmit = () => {
+  const handleOTPResubmit = async () => {
     setStep('processing');
-    showSuccessWithEmail();
+    await showSuccessWithEmail();
   };
 
   const copyToClipboard = (text: string, key: string) => {
