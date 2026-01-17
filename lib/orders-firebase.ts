@@ -1,6 +1,7 @@
 import { 
   collection, 
   addDoc, 
+  setDoc,
   getDocs, 
   doc, 
   updateDoc, 
@@ -37,10 +38,12 @@ export const saveOrder = async (order: Order): Promise<void> => {
 
   try {
     if (!db) throw new Error('Firebase not initialized');
-    await addDoc(collection(db, ORDERS_COLLECTION), {
+    // Use order.id as the document ID for consistency across devices
+    const orderRef = doc(db, ORDERS_COLLECTION, order.id);
+    await setDoc(orderRef, {
       ...order,
       createdAt: Timestamp.now(),
-    });
+    }, { merge: false }); // Don't merge - overwrite if exists
   } catch (error) {
     console.error('Error saving order to Firebase:', error);
     // Fallback to localStorage
@@ -64,9 +67,11 @@ export const getOrders = async (): Promise<Order[]> => {
     const orders: Order[] = [];
     querySnapshot.forEach((docSnapshot) => {
       const data = docSnapshot.data();
+      // Use the stored order.id if it exists, otherwise use Firebase document ID
+      const orderId = data.id || docSnapshot.id;
       orders.push({
         ...data,
-        id: docSnapshot.id,
+        id: orderId,
       } as Order);
     });
     
