@@ -175,6 +175,7 @@ export default function PaymentForm({ match, packagePrice, packageData, onClose 
         status: status,
         idImageData: idImageData,
         idImageName: idImageName,
+        transactionHash: paymentMethod === 'crypto' ? formData.transactionHash : undefined,
         matchDetails: {
           team1: match.team1,
           team2: match.team2,
@@ -252,7 +253,7 @@ export default function PaymentForm({ match, packagePrice, packageData, onClose 
       setOrderId(newOrderId);
       saveOrderToStorage(newOrderId, 'pending');
       setTimeout(() => {
-        setStep('success');
+        setStep('pending'); // Show pending instead of success for crypto
         sendEmailConfirmation(newOrderId);
         setTimeout(() => setShowEmail(true), 500);
       }, 3000);
@@ -908,10 +909,20 @@ export default function PaymentForm({ match, packagePrice, packageData, onClose 
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </motion.div>
-            <h4 className="text-2xl font-bold mb-2 text-yellow-400">Payment Waiting for Confirmation</h4>
+            <h4 className="text-2xl font-bold mb-2 text-yellow-400">
+              {paymentMethod === 'crypto' ? 'Pending Transaction' : 'Payment Waiting for Confirmation'}
+            </h4>
             <p className="text-gray-300 mb-4">
-              Your payment is being processed and waiting for confirmation.
+              {paymentMethod === 'crypto' 
+                ? 'Your cryptocurrency transaction is pending confirmation. Your order details are below.'
+                : 'Your payment is being processed and waiting for confirmation.'}
             </p>
+            {paymentMethod === 'crypto' && formData.transactionHash && (
+              <div className="bg-gray-800/50 border border-yellow-500/30 rounded-lg p-4 mb-4">
+                <p className="text-sm text-gray-400 mb-1">Transaction Hash:</p>
+                <p className="font-mono text-sm text-yellow-400 break-all">{formData.transactionHash}</p>
+              </div>
+            )}
             <p className="text-gray-400 mb-6 text-sm">
               Please check your email ({formData.email}) for further instructions. We will notify you once your payment has been confirmed and your tickets are ready.
             </p>

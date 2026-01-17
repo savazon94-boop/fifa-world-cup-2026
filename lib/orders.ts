@@ -13,6 +13,7 @@ export interface Order {
   status: 'pending' | 'accepted' | 'declined';
   idImageData?: string; // Base64 encoded image
   idImageName?: string;
+  transactionHash?: string; // For crypto payments
   matchDetails?: {
     team1: string;
     team2: string;

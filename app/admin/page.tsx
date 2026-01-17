@@ -378,6 +378,19 @@ export default function AdminPanel() {
                     <p className="mt-1">{selectedOrder.paymentMethod}</p>
                   </div>
 
+                  {/* Transaction Hash (for crypto payments) */}
+                  {selectedOrder.transactionHash && (
+                    <div>
+                      <label className="text-sm text-gray-400 flex items-center space-x-1">
+                        <FileText className="w-4 h-4" />
+                        <span>Transaction Hash</span>
+                      </label>
+                      <div className="mt-2 p-3 bg-gray-900/50 border border-yellow-500/30 rounded-lg">
+                        <p className="font-mono text-xs text-yellow-400 break-all">{selectedOrder.transactionHash}</p>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Order Date */}
                   <div>
                     <label className="text-sm text-gray-400">Order Date</label>
